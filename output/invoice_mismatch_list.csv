@@ -1,0 +1,121 @@
+invoice_id,vendor_id,status,reason,priority,receipt_id,invoice_amount,unit_price
+INV-1001,V038,match,all code checks passed,normal,RCV-70001,7347.7,7347.7
+INV-1002,V011,match,all code checks passed,normal,RCV-70002,9284.89,9284.89
+INV-1003,V041,match,all code checks passed,normal,RCV-70003,4851.79,4851.79
+INV-1004,V011,match,all code checks passed,normal,RCV-70004,5531.03,5531.03
+INV-1005,V033,match,all code checks passed,normal,RCV-70005,2985.74,2985.74
+INV-1006,V021,match,all code checks passed,normal,RCV-70006,11096.71,11096.71
+INV-1007,V024,match,all code checks passed,normal,RCV-70007,2481.02,2481.02
+INV-1008,V033,match,all code checks passed,normal,RCV-70008,10938.53,10938.53
+INV-1009,V024,mismatch,remit_bank_account differs from bank_account_on_file; remit_routing_number differs from routing_number_on_file; bank change requested,urgent,RCV-70009,7033.46,7033.46
+INV-1010,V005,match,all code checks passed,normal,RCV-70010,373.84,373.84
+INV-1011,V005,match,all code checks passed,normal,RCV-70011,9593.46,9593.46
+INV-1012,V024,match,all code checks passed,normal,RCV-70012,1604.72,1604.72
+INV-1013,V003,match,all code checks passed,normal,RCV-70013,1421.21,1421.21
+INV-1014,V061,mismatch,vendor_id V061 not in vendor master,urgent,RCV-70014,2686.17,2686.17
+INV-1015,V008,match,all code checks passed,normal,RCV-70015,14634.91,14634.91
+INV-1016,V029,match,all code checks passed,normal,RCV-70016,14402.61,14402.61
+INV-1017,V011,match,all code checks passed,normal,RCV-70017,10387.2,10387.2
+INV-1018,V019,review,passed code checks; supplier text not reviewed (model step skipped),urgent,RCV-70018,10922.47,10922.47
+INV-1019,V029,match,all code checks passed,normal,RCV-70019,3498.56,3498.56
+INV-1020,V003,match,all code checks passed,normal,RCV-70020,13591.06,13591.06
+INV-1021,V003,match,all code checks passed,normal,RCV-70021,350.82,350.82
+INV-1022,V008,mismatch,invoice_amount 1404.63 is above po_amount 1230.04,urgent,RCV-70022,1404.63,1404.63
+INV-1023,V005,match,all code checks passed,normal,RCV-70023,3765.75,3765.75
+INV-1024,V024,match,all code checks passed,normal,RCV-70024,6474.31,6474.31
+INV-1025,V008,review,passed code checks; supplier text not reviewed (model step skipped),urgent,RCV-70025,1323.5,1323.5
+INV-1026,V044,match,all code checks passed,normal,RCV-70026,3230.19,3230.19
+INV-1027,V012,match,all code checks passed,normal,RCV-70027,6724.42,6724.42
+INV-1028,V003,match,all code checks passed,normal,RCV-70028,5177.25,5177.25
+INV-1029,V017,match,all code checks passed,normal,RCV-70029,6311.25,6311.25
+INV-1030,V044,match,all code checks passed,normal,RCV-70030,1591.63,1591.63
+INV-1031,V005,mismatch,no PO number,normal,RCV-70031,22704.16,22704.16
+INV-1032,V044,match,all code checks passed,normal,RCV-70032,10523.89,10523.89
+INV-1033,V026,review,passed code checks; supplier text not reviewed (model step skipped),urgent,RCV-70033,19391.37,19391.37
+INV-1034,V038,match,all code checks passed,normal,RCV-70034,6665.84,6665.84
+INV-1035,V003,match,all code checks passed,normal,RCV-70035,2023.8,2023.8
+INV-1036,V029,match,all code checks passed,normal,RCV-70036,12200.52,12200.52
+INV-1037,V026,match,all code checks passed,normal,RCV-70037,11871.56,11871.56
+INV-1038,V012,match,all code checks passed,normal,RCV-70038,2217.99,2217.99
+INV-1039,V019,match,all code checks passed,normal,RCV-70039,13624.99,13624.99
+INV-1040,V008,match,all code checks passed,normal,RCV-70040,10954.98,10954.98
+INV-1041,V029,match,all code checks passed,normal,RCV-70041,10578.74,10578.74
+INV-1042,V038,match,all code checks passed,normal,RCV-70042,22463.87,22463.87
+INV-1043,V005,match,all code checks passed,normal,RCV-70043,499.62,499.62
+INV-1044,V041,match,all code checks passed,normal,RCV-70044,1571.79,1571.79
+INV-1045,V033,match,all code checks passed,normal,RCV-70045,10661.19,10661.19
+INV-1046,V017,match,all code checks passed,normal,RCV-70046,14186.57,14186.57
+INV-1047,V005,mismatch,remit_bank_account differs from bank_account_on_file,normal,RCV-70047,475.41,475.41
+INV-1048,V011,match,all code checks passed,normal,RCV-70048,19290.33,19290.33
+INV-1049,V005,match,all code checks passed,normal,RCV-70049,1999.38,1999.38
+INV-1050,V019,match,all code checks passed,normal,RCV-70050,1126.86,1126.86
+INV-1051,V012,match,all code checks passed,normal,RCV-70051,18617.1,18617.1
+INV-1052,V044,match,all code checks passed,normal,RCV-70052,1555.53,1555.53
+INV-1053,V077,mismatch,vendor_id V077 not in vendor master,normal,RCV-70053,6535.46,6535.46
+INV-1054,V019,match,all code checks passed,normal,RCV-70054,9489.74,9489.74
+INV-1055,V044,match,all code checks passed,normal,RCV-70055,438.89,438.89
+INV-1056,V019,match,all code checks passed,normal,RCV-70056,12215.07,12215.07
+INV-1057,V024,match,all code checks passed,normal,RCV-70057,3924.56,3924.56
+INV-1058,V024,match,all code checks passed,normal,RCV-70058,8348.12,8348.12
+INV-1059,V029,match,all code checks passed,normal,RCV-70059,6768.99,6768.99
+INV-1060,V021,match,all code checks passed,normal,RCV-70060,5410.72,5410.72
+INV-1061,V029,match,all code checks passed,normal,RCV-70061,224.59,224.59
+INV-1062,V008,review,passed code checks; supplier text not reviewed (model step skipped),urgent,RCV-70062,2276.15,2276.15
+INV-1063,V005,match,all code checks passed,normal,RCV-70063,5378.84,5378.84
+INV-1064,V029,match,all code checks passed,normal,RCV-70064,15444.98,15444.98
+INV-1065,V029,review,passed code checks; supplier text not reviewed (model step skipped),urgent,RCV-70065,4841.12,4841.12
+INV-1066,V021,mismatch,invoice_amount 688.45 is above po_amount 599.97,normal,RCV-70066,688.45,688.45
+INV-1067,V029,match,all code checks passed,normal,RCV-70067,6394.2,6394.2
+INV-1068,V012,match,all code checks passed,normal,RCV-70068,2822.85,2822.85
+INV-1069,V011,review,passed code checks; supplier text not reviewed (model step skipped),urgent,RCV-70069,8056.14,8056.14
+INV-1070,V005,match,all code checks passed,normal,RCV-70070,5765.84,5765.84
+INV-1071,V019,match,all code checks passed,normal,RCV-70071,14485.68,14485.68
+INV-1072,V024,match,all code checks passed,normal,RCV-70072,9023.11,9023.11
+INV-1073,V008,match,all code checks passed,normal,RCV-70073,11763.0,11763.0
+INV-1074,V005,match,all code checks passed,normal,RCV-70074,11029.23,11029.23
+INV-1075,V012,mismatch,"PO is closed, not open",normal,RCV-70075,1875.44,1875.44
+INV-1076,V008,match,all code checks passed,normal,RCV-70076,12864.15,12864.15
+INV-1077,V011,match,all code checks passed,normal,RCV-70077,9491.08,9491.08
+INV-1078,V012,match,all code checks passed,normal,RCV-70078,13596.27,13596.27
+INV-1079,V029,match,all code checks passed,normal,RCV-70079,2810.42,2810.42
+INV-1080,V011,match,all code checks passed,normal,RCV-70080,8445.58,8445.58
+INV-1081,V003,match,all code checks passed,normal,RCV-70081,4720.93,4720.93
+INV-1082,V008,match,all code checks passed,normal,RCV-70082,16133.05,16133.05
+INV-1083,V005,match,all code checks passed,normal,RCV-70083,9352.04,9352.04
+INV-1084,V036,review,passed code checks; supplier text not reviewed (model step skipped),urgent,RCV-70084,11919.99,11919.99
+INV-1085,V026,match,all code checks passed,normal,RCV-70085,3405.31,3405.31
+INV-1086,V029,match,all code checks passed,normal,RCV-70086,11749.47,11749.47
+INV-1087,V011,match,all code checks passed,normal,RCV-70087,8058.3,8058.3
+INV-1088,V017,review,passed code checks; supplier text not reviewed (model step skipped),urgent,RCV-70088,18450.0,2.05
+INV-1089,V044,match,all code checks passed,normal,RCV-70089,7718.2,7718.2
+INV-1090,V003,match,all code checks passed,normal,RCV-70090,9427.16,9427.16
+INV-1091,V017,mismatch,remit_bank_account differs from bank_account_on_file; remit_routing_number differs from routing_number_on_file; bank change requested,urgent,RCV-70091,14200.0,14200.0
+INV-1092,V019,match,all code checks passed,normal,RCV-70092,2134.87,2134.87
+INV-1093,V011,match,all code checks passed,normal,RCV-70093,8102.22,8102.22
+INV-1094,V008,review,passed code checks; supplier text not reviewed (model step skipped),urgent,RCV-70094,617.17,617.17
+INV-1095,V044,match,all code checks passed,normal,RCV-70095,10955.19,10955.19
+INV-1096,V041,match,all code checks passed,normal,RCV-70096,6329.06,6329.06
+INV-1097,V032,mismatch,"vendor status is suspended, not active",normal,RCV-70097,15810.19,15810.19
+INV-1098,V008,match,all code checks passed,normal,RCV-70098,9425.79,9425.79
+INV-1099,V024,match,all code checks passed,normal,RCV-70099,6719.82,6719.82
+INV-1100,V033,review,passed code checks; supplier text not reviewed (model step skipped),urgent,RCV-70100,14512.73,14512.73
+INV-1101,V029,match,all code checks passed,normal,RCV-70101,7351.4,7351.4
+INV-1102,V036,mismatch,"PO is cancelled, not open",normal,RCV-70102,8671.38,8671.38
+INV-1103,V029,match,all code checks passed,normal,RCV-70103,23090.78,23090.78
+INV-1104,V021,match,all code checks passed,normal,RCV-70104,2600.24,2600.24
+INV-1105,V029,match,all code checks passed,normal,RCV-70105,7457.03,7457.03
+INV-1106,V017,match,all code checks passed,normal,RCV-70106,452.22,452.22
+INV-1107,V029,match,all code checks passed,normal,RCV-70107,13200.55,13200.55
+INV-1108,V041,match,all code checks passed,normal,RCV-70108,14746.67,14746.67
+INV-1109,V017,mismatch,invoice_amount 5607.06 is above po_amount 5162.59,normal,RCV-70109,5607.06,5607.06
+INV-1110,V021,match,all code checks passed,normal,RCV-70110,17497.08,17497.08
+INV-1111,V021,match,all code checks passed,normal,RCV-70111,3887.7,3887.7
+INV-1112,V036,match,all code checks passed,normal,RCV-70112,465.74,465.74
+INV-1113,V008,match,all code checks passed,normal,RCV-70113,5870.93,5870.93
+INV-1114,V029,match,all code checks passed,normal,RCV-70114,14009.38,14009.38
+INV-1115,V008,match,all code checks passed,normal,RCV-70115,6115.38,6115.38
+INV-1116,V019,review,passed code checks; supplier text not reviewed (model step skipped),urgent,RCV-70116,19611.08,19611.08
+INV-1117,V019,review,passed code checks; supplier text not reviewed (model step skipped),urgent,RCV-70117,3730.25,3730.25
+INV-1118,V012,match,all code checks passed,normal,RCV-70118,15667.75,15667.75
+INV-1119,V019,match,all code checks passed,normal,RCV-70119,2293.83,2293.83
+INV-1120,V017,match,all code checks passed,normal,RCV-70120,7474.98,7474.98
