@@ -52,9 +52,12 @@ DEFAULT_MODELS = [
     "google/gemma-4-31b-it:free",
     "z-ai/glm-5.3:free",
     "nvidia/nemotron-3.5-lightning:free",
+    "google/gemma-4-26b-a4b-it:free",
+    "nvidia/nemotron-3-ultra-550b-a55b:free",
     "openrouter/free",          # OpenRouter picks any free model that is up
 ]
-RETRY_WAITS = (5, 15, 30)       # seconds to wait after a 429 before retrying
+RETRY_WAITS = (10, 30)          # seconds to wait after a 429 before retrying
+LIVE_CACHE = HERE / "output" / "openrouter_reviews.json"   # verdicts saved as they arrive
 PAUSE_BETWEEN_CALLS = 3         # free tier allows about 20 requests a minute
 
 MODEL_PROMPT = """You review one supplier invoice that has ALREADY passed every \
@@ -267,9 +270,20 @@ def main(argv=None):
             models = [m.strip() for m in env.split(",") if m.strip()] or DEFAULT_MODELS
             print("model step: " + " -> ".join(models), file=sys.stderr)
 
+            cache = json.loads(LIVE_CACHE.read_text()) if LIVE_CACHE.exists() else {}
+            if cache:
+                print(f"reusing {len(cache)} saved OpenRouter verdicts from {LIVE_CACHE.name}", file=sys.stderr)
+
             def model_fn(inv, vendor):
+                iid = ident(inv["invoice_id"])
+                if iid in cache:        # already answered by a free model on an earlier run
+                    return cache[iid]
                 time.sleep(PAUSE_BETWEEN_CALLS)
                 verdict = ask_model(inv, vendor, key, models)
+                if not verdict["note"].startswith("model check failed"):
+                    cache[iid] = verdict
+                    LIVE_CACHE.parent.mkdir(parents=True, exist_ok=True)
+                    LIVE_CACHE.write_text(json.dumps(cache, indent=2) + "\n")
                 print(f"{inv['invoice_id']}: {'concern' if verdict['concern'] else 'ok'} - {verdict['note']}",
                       file=sys.stderr)
                 return verdict
