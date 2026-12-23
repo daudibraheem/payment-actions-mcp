@@ -82,5 +82,34 @@ def test_bank_number_keeps_leading_zero():
 
 
 def test_failed_model_call_counts_as_concern():
-    out = ma.ask_model(INVOICES[0], VENDORS[0], api_key="x", model="none")
+    out = ma.ask_model(INVOICES[0], VENDORS[0], api_key="x", models=["none"])
     assert out["concern"] is True
+
+
+def _http_error(code):
+    import io, urllib.error
+    return urllib.error.HTTPError("u", code, "x", {}, io.BytesIO(b"{}"))
+
+
+def test_busy_model_is_retried_then_next_free_model_used(monkeypatch):
+    calls = []
+
+    def fake_call(model, messages, key):
+        calls.append(model)
+        if model == "busy:free":
+            raise _http_error(429)
+        return {"concern": False, "note": "routine reminder"}
+
+    monkeypatch.setattr(ma, "_call", fake_call)
+    out = ma.ask_model(INVOICES[0], VENDORS[0], "k", ["busy:free", "up:free"], waits=(0, 0))
+    assert calls == ["busy:free"] * 3 + ["up:free"]
+    assert out == {"concern": False, "note": "routine reminder [up:free]"}
+
+
+def test_all_models_busy_counts_as_concern(monkeypatch):
+    def always_busy(model, messages, key):
+        raise _http_error(429)
+
+    monkeypatch.setattr(ma, "_call", always_busy)
+    out = ma.ask_model(INVOICES[0], VENDORS[0], "k", ["a:free", "b:free"], waits=(0,))
+    assert out["concern"] is True and "HTTP 429" in out["note"]

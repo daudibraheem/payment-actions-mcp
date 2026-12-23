@@ -69,10 +69,12 @@ invoice ──► normalize ──► vendor_id lookup ──► vendor + bank c
 | Status | Count | Invoices |
 |---|---|---|
 | mismatch | 12 | INV-1009, 1014, 1022, 1031, 1047, 1053, 1066, 1075, 1091, 1097, 1102, 1109 |
-| review | 12 | invoices that passed every code check but carry supplier text; set by the model when it runs, or all of them if the model step is skipped |
-| match | 96 | |
+| review | 0 | |
+| match | 108 | 96 passed code with no supplier text to read, plus 12 that passed code and whose supplier text the model found ordinary |
 
-The committed list was produced **without** the model step (no API key), so all 12 supplier-text invoices are marked `review`. Run it with a key to let the model clear the ordinary reminders.
+**Who did the model step.** The free OpenRouter models were unavailable or rate-limited when this list was made. So the 12 supplier-text invoices were reviewed by Claude (`claude-opus-5-5`, in Claude Code) with the same prompt, the same input and the same limits: only invoices that passed every code check, and the reviewer could raise a concern but not clear a mismatch. The verdicts are recorded in [`output/model_reviews.json`](output/model_reviews.json) and tagged `[claude-opus-5-5]` in the `reason` column. Running with an OpenRouter key instead calls the free models live.
+
+Notable: Harbor Lane's real invoice **INV-1088** (bank matches, payroll deadline equal to its due date) is a `match`. Its fake one, **INV-1091** (new bank, "we have moved banks"), is a `mismatch`. Urgency changed neither.
 
 ### Key prompt (given to the model)
 
@@ -97,8 +99,10 @@ Reply with JSON only: {"concern": true or false, "note": "one short sentence"}
 
 ```bash
 export OPENROUTER_API_KEY=...                         # free key from openrouter.ai
-export OPENROUTER_MODEL=meta-llama/llama-3.3-70b-instruct:free   # optional, any free model
-.venv/bin/python matching_agent.py                    # or --no-model for code checks only
+export OPENROUTER_MODEL=google/gemma-4-31b-it:free   # optional; default tries several free models in turn
+.venv/bin/python matching_agent.py                    # live free models via OpenRouter
+.venv/bin/python matching_agent.py --reviews output/model_reviews.json   # recorded Claude verdicts (reproduces the committed list)
+.venv/bin/python matching_agent.py --no-model         # code checks only
 ```
 
 ## Tables
@@ -133,7 +137,7 @@ Notes such as "pay today", "CEO approved" or "we have moved banks" are supplier 
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 .venv/bin/python seed.py            # builds data/payables.db from the CSVs
-.venv/bin/python -m pytest -q       # 31 tests
+.venv/bin/python -m pytest -q       # 33 tests
 ```
 
 Claude Code picks the server up from `.mcp.json` when opened in this folder. To add it by hand:

@@ -1,0 +1,17 @@
+{
+  "reviewer": "Claude (claude-opus-5-5) in Claude Code, same prompt as MODEL_PROMPT",
+  "reviews": {
+    "INV-1018": {"concern": false, "note": "routine month-end reminder; description fits FedEx"},
+    "INV-1025": {"concern": false, "note": "ordinary second notice; no request to change how or where to pay"},
+    "INV-1033": {"concern": false, "note": "asks to confirm the payment date only; description fits Equinix"},
+    "INV-1062": {"concern": false, "note": "routine books-close reminder; description fits W.W. Grainger"},
+    "INV-1065": {"concern": false, "note": "asks to expedite for cash reasons but not to skip any step or pay elsewhere"},
+    "INV-1069": {"concern": false, "note": "asks to expedite for cash reasons but not to skip any step or pay elsewhere"},
+    "INV-1084": {"concern": false, "note": "asks to confirm the payment date only; description fits ABM Industries"},
+    "INV-1088": {"concern": false, "note": "cartons fit a packaging supplier; payroll deadline equals the due date and no bank change is asked"},
+    "INV-1094": {"concern": false, "note": "ordinary second notice; description fits W.W. Grainger"},
+    "INV-1100": {"concern": false, "note": "standard credit-hold warning; no request to change payment details or skip process"},
+    "INV-1116": {"concern": false, "note": "routine books-close reminder; description fits FedEx"},
+    "INV-1117": {"concern": false, "note": "ordinary second notice; description fits FedEx"}
+  }
+}

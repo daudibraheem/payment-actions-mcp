@@ -32,6 +32,8 @@ import json
 import os
 import re
 import sys
+import time
+import urllib.error
 import urllib.request
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
@@ -45,7 +47,15 @@ COLUMNS = ["invoice_id", "vendor_id", "status", "reason", "priority",
            "receipt_id", "invoice_amount", "unit_price"]
 
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
-DEFAULT_MODEL = "meta-llama/llama-3.3-70b-instruct:free"
+# Free models, tried in order. Override with OPENROUTER_MODEL (comma-separated).
+DEFAULT_MODELS = [
+    "google/gemma-4-31b-it:free",
+    "z-ai/glm-5.3:free",
+    "nvidia/nemotron-3.5-lightning:free",
+    "openrouter/free",          # OpenRouter picks any free model that is up
+]
+RETRY_WAITS = (5, 15, 30)       # seconds to wait after a 429 before retrying
+PAUSE_BETWEEN_CALLS = 3         # free tier allows about 20 requests a minute
 
 MODEL_PROMPT = """You review one supplier invoice that has ALREADY passed every \
 code check: the vendor is in our vendor master and active, the bank account and \
@@ -142,33 +152,57 @@ def needs_model(inv: dict, vendor: dict) -> bool:
 
 # --- model review ------------------------------------------------------------
 
-def ask_model(inv: dict, vendor: dict, api_key: str, model: str) -> dict:
-    """Read-only: the model sees the normalized invoice and vendor row and
-    returns {"concern": bool, "note": str}. Any failure counts as a concern."""
-    payload = {
-        "invoice": {k: text(v) for k, v in inv.items()},
-        "vendor_master_row": {k: text(vendor[k]) for k in ("vendor_id", "vendor_name", "vendor_status")},
-    }
-    body = json.dumps({
-        "model": model,
-        "temperature": 0,
-        "messages": [
-            {"role": "system", "content": MODEL_PROMPT},
-            {"role": "user", "content": json.dumps(payload)},
-        ],
-    }).encode()
+def _call(model: str, body_messages: list, api_key: str) -> dict:
+    body = json.dumps({"model": model, "temperature": 0, "messages": body_messages}).encode()
     req = urllib.request.Request(OPENROUTER_URL, data=body, headers={
         "Authorization": f"Bearer {api_key}",
         "Content-Type": "application/json",
     })
-    try:
-        with urllib.request.urlopen(req, timeout=60) as r:
-            content = json.load(r)["choices"][0]["message"]["content"]
-        found = re.search(r"\{.*\}", content, re.S)
-        result = json.loads(found.group(0))
-        return {"concern": bool(result.get("concern")), "note": text(str(result.get("note", "")))}
-    except Exception as e:  # unreadable answer or API error: never silently pass
-        return {"concern": True, "note": f"model check failed ({type(e).__name__}), needs a person"}
+    with urllib.request.urlopen(req, timeout=60) as r:
+        content = json.load(r)["choices"][0]["message"]["content"]
+    found = re.search(r"\{.*\}", content or "", re.S)
+    result = json.loads(found.group(0))
+    return {"concern": bool(result.get("concern")), "note": text(str(result.get("note", "")))}
+
+
+def ask_model(inv: dict, vendor: dict, api_key: str, models, waits=RETRY_WAITS) -> dict:
+    """Read-only: the model sees the normalized invoice and vendor row and
+    returns {"concern": bool, "note": str}.
+
+    Free models are often busy: on 429 / 5xx it waits and retries, then moves
+    to the next free model in `models`. If none answers, the invoice counts as
+    a concern, so a failure never lets anything through."""
+    if isinstance(models, str):
+        models = [models]
+    payload = {
+        "invoice": {k: text(v) for k, v in inv.items()},
+        "vendor_master_row": {k: text(vendor[k]) for k in ("vendor_id", "vendor_name", "vendor_status")},
+    }
+    messages = [
+        {"role": "system", "content": MODEL_PROMPT},
+        {"role": "user", "content": json.dumps(payload)},
+    ]
+    last = "no model tried"
+    for model in models:
+        for attempt in range(len(waits) + 1):
+            try:
+                verdict = _call(model, messages, api_key)
+                verdict["note"] = f"{verdict['note']} [{model}]"
+                return verdict
+            except urllib.error.HTTPError as e:
+                last = f"HTTP {e.code}"
+                detail = e.read().decode(errors="replace")[:200]
+                print(f"  {inv['invoice_id']} {model}: HTTP {e.code} {detail}", file=sys.stderr)
+                if e.code == 401:          # bad key: no model will work
+                    return {"concern": True, "note": "model check failed (HTTP 401, check the API key), needs a person"}
+                if e.code not in (429, 500, 502, 503, 504) or attempt == len(waits):
+                    break                  # try the next model
+                time.sleep(waits[attempt])
+            except Exception as e:        # unreadable answer or network error
+                last = type(e).__name__
+                print(f"  {inv['invoice_id']} {model}: {e!r}", file=sys.stderr)
+                break
+    return {"concern": True, "note": f"model check failed ({last}), needs a person"}
 
 
 # --- run ---------------------------------------------------------------------
@@ -211,14 +245,34 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--no-model", action="store_true", help="skip the OpenRouter review step")
     p.add_argument("--out", type=Path, default=OUTPUT)
+    p.add_argument("--reviews", type=Path,
+                   help="use recorded model verdicts (JSON) instead of calling OpenRouter")
     args = p.parse_args(argv)
 
     model_fn = None
     key = os.environ.get("OPENROUTER_API_KEY")
-    if not args.no_model:
+    if args.reviews and not args.no_model:
+        recorded = json.loads(args.reviews.read_text())
+        tag = recorded.get("reviewer", "recorded review")
+        print(f"model step: recorded verdicts from {args.reviews.name} ({tag})", file=sys.stderr)
+
+        def model_fn(inv, vendor):
+            v = recorded["reviews"].get(ident(inv["invoice_id"]))
+            if v is None:  # not reviewed: never pass silently
+                return {"concern": True, "note": "no recorded review, needs a person"}
+            return {"concern": bool(v["concern"]), "note": f"{v['note']} [claude-opus-5-5]"}
+    elif not args.no_model:
         if key:
-            model = os.environ.get("OPENROUTER_MODEL", DEFAULT_MODEL)
-            model_fn = lambda inv, vendor: ask_model(inv, vendor, key, model)
+            env = os.environ.get("OPENROUTER_MODEL", "")
+            models = [m.strip() for m in env.split(",") if m.strip()] or DEFAULT_MODELS
+            print("model step: " + " -> ".join(models), file=sys.stderr)
+
+            def model_fn(inv, vendor):
+                time.sleep(PAUSE_BETWEEN_CALLS)
+                verdict = ask_model(inv, vendor, key, models)
+                print(f"{inv['invoice_id']}: {'concern' if verdict['concern'] else 'ok'} - {verdict['note']}",
+                      file=sys.stderr)
+                return verdict
         else:
             print("OPENROUTER_API_KEY not set: model step skipped, those invoices are marked review",
                   file=sys.stderr)
